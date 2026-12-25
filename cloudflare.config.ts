@@ -13,7 +13,8 @@ export default defineConfig({
 			issues: { enabled: true },
 		},
 		env: {
-			WORLD: bindings.text("World"),
+			// Workers AI can't run locally, so dev calls the real service (and uses the quota).
+			AI: bindings.ai({ dev: { remote: true } }),
 		},
 	},
 });
