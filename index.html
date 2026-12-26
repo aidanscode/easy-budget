@@ -3,116 +3,23 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="A budgeting app you run by saying what you want." />
 		<title>Easy Budget</title>
-		<style>
-			body {
-				font-family: system-ui, sans-serif;
-				max-width: 28rem;
-				margin: 4rem auto;
-				padding: 0 1rem;
-			}
-			form {
-				display: flex;
-				gap: 0.5rem;
-			}
-			input {
-				flex: 1;
-				min-width: 0;
-			}
-			input,
-			button {
-				font: inherit;
-				padding: 0.5rem;
-			}
-			#card {
-				margin-top: 1rem;
-				padding: 1rem;
-				border: 1px solid #ccc;
-				border-radius: 0.5rem;
-			}
-			#balance {
-				font-size: 2rem;
-				font-weight: 600;
-			}
-			table {
-				width: 100%;
-				margin-top: 3rem;
-				color: #666;
-			}
-			caption {
-				text-align: left;
-				font-weight: 600;
-			}
-			td:last-child {
-				text-align: right;
-			}
-		</style>
+		<meta name="theme-color" content="#064e3b" />
+		<script>
+			// Apply a saved theme before the first paint. src/client/lib/theme.ts manages it after that.
+			try {
+				document.documentElement.dataset.colorScheme =
+					localStorage.getItem("color-scheme") ?? "system";
+			} catch {}
+		</script>
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Cpath d='M9 11h14M9 16h9M9 21h5' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+		/>
 	</head>
 	<body>
-		<form id="form">
-			<input
-				id="question"
-				aria-label="Question"
-				placeholder="How much is in my grocery budget?"
-				autocomplete="off"
-				required
-			/>
-			<button id="submit">Ask</button>
-		</form>
-
-		<p id="status" role="status"></p>
-		<div id="card" hidden>
-			<div id="name"></div>
-			<div id="balance"></div>
-		</div>
-
-		<table>
-			<caption>
-				Hardcoded data (for testing)
-			</caption>
-			<tbody id="categories"></tbody>
-		</table>
-
-		<script type="module">
-			const $ = (id) => document.getElementById(id);
-			const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-
-			async function showCategories() {
-				const response = await fetch("/api/categories");
-				const { categories } = await response.json();
-				for (const { name, balance } of categories) {
-					const row = $("categories").insertRow();
-					row.insertCell().textContent = name;
-					row.insertCell().textContent = money.format(balance);
-				}
-			}
-			showCategories();
-
-			$("form").addEventListener("submit", async (event) => {
-				event.preventDefault();
-				$("submit").disabled = true;
-				$("card").hidden = true;
-				$("status").textContent = "Thinking…";
-
-				try {
-					const response = await fetch("/api/ask", { method: "POST", body: $("question").value });
-					if (!response.ok) throw new Error(`HTTP ${response.status}`);
-					const { category } = await response.json();
-
-					if (category) {
-						$("name").textContent = category.name;
-						$("balance").textContent = money.format(category.balance);
-						$("card").hidden = false;
-						$("status").textContent = "";
-					} else {
-						$("status").textContent = "No matching budget category.";
-					}
-				} catch (error) {
-					$("status").textContent = `Request failed: ${error.message}`;
-				} finally {
-					$("submit").disabled = false;
-				}
-			});
-		</script>
+		<div id="root"></div>
+		<script type="module" src="/src/client/main.tsx"></script>
 	</body>
 </html>

@@ -1,0 +1,49 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+
+/* light-dark() follows color-scheme, so each color is defined once for both themes. */
+@theme static {
+	--color-canvas: light-dark(#edf3ee, #0c1310);
+	--color-surface: light-dark(#ffffff, #151e1a);
+	--color-sunken: light-dark(#f5f9f6, #111915);
+	--color-line: light-dark(#d8e3db, #25322c);
+	--color-track: light-dark(#e4ebe6, #26332d);
+	--color-ink: light-dark(#16211b, #e5ede8);
+	--color-muted: light-dark(#56665d, #94a59b);
+	--color-accent: light-dark(#047857, #34d399);
+	--color-danger: light-dark(#b91c1c, #f87171);
+
+	/* The header band is dark in both themes. */
+	--color-band: light-dark(#064e3b, #0a2f25);
+	--color-band-glow: light-dark(#0b7a5a, #10503e);
+
+	--color-category-1: light-dark(#0284c7, #38bdf8);
+	--color-category-2: light-dark(#d97706, #fbbf24);
+	--color-category-3: light-dark(#7c3aed, #a78bfa);
+	--color-category-4: light-dark(#db2777, #f472b6);
+	--color-category-5: light-dark(#0d9488, #2dd4bf);
+}
+
+/* lib/theme.ts puts the visitor's choice on <html>. "system" keeps both. */
+:root {
+	color-scheme: light dark;
+
+	&[data-color-scheme="light"] {
+		color-scheme: light;
+	}
+
+	&[data-color-scheme="dark"] {
+		color-scheme: dark;
+	}
+}
+
+@layer base {
+	body {
+		@apply bg-canvas text-ink antialiased;
+	}
+}
+
+@utility header-band {
+	background-color: var(--color-band);
+	background-image: radial-gradient(60rem 24rem at 15% -20%, var(--color-band-glow), transparent);
+}

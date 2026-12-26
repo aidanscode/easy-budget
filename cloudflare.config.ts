@@ -1,5 +1,5 @@
-import { bindings, defineConfig } from "cf/config";
-import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+import { defineConfig, exports } from "cf/config";
+import * as entrypoint from "./src/server/index.ts" with { type: "cf-worker" };
 
 export default defineConfig({
 	worker: {
@@ -12,9 +12,8 @@ export default defineConfig({
 			traces: { enabled: true, headSamplingRate: 0.05 },
 			issues: { enabled: true },
 		},
-		env: {
-			// Workers AI can't run locally, so dev calls the real service (and uses the quota).
-			AI: bindings.ai({ dev: { remote: true } }),
+		exports: {
+			BudgetDemo: exports.durableObject({ storage: "sqlite" }),
 		},
 	},
 });
