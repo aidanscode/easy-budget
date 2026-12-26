@@ -1,6 +1,7 @@
 import { Button } from "@ui-sdk/react/button";
 import { Input } from "@ui-sdk/react/input";
 import { useRef, useState } from "react";
+import type { SubmitEvent } from "react";
 
 const SUGGESTIONS = [
 	"Just spent $18.40 on lunch with a friend",
@@ -11,22 +12,28 @@ const SUGGESTIONS = [
 
 export function PromptBox() {
 	const [prompt, setPrompt] = useState("");
-	const [submitted, setSubmitted] = useState(false);
+	const [isSubmitted, setIsSubmitted] = useState(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	function updatePrompt(value: string) {
 		setPrompt(value);
-		setSubmitted(false);
+		setIsSubmitted(false);
+	}
+
+	function fillInSuggestion(suggestion: string) {
+		updatePrompt(suggestion);
+		inputRef.current?.focus();
+	}
+
+	function submitPrompt(event: SubmitEvent) {
+		event.preventDefault();
+		setIsSubmitted(prompt.trim() !== "");
 	}
 
 	return (
 		<section aria-label="Prompt">
 			<form
-				onSubmit={(event) => {
-					event.preventDefault();
-					// TODO: Send the prompt to the Worker.
-					setSubmitted(prompt.trim() !== "");
-				}}
+				onSubmit={submitPrompt}
 				className="flex items-center gap-2 rounded-2xl bg-surface p-2 text-ink shadow-lg shadow-black/20 focus-within:ring-3 focus-within:ring-emerald-300/60"
 			>
 				<Input
@@ -47,24 +54,27 @@ export function PromptBox() {
 			</form>
 
 			<p role="status" className="px-3 text-sm text-emerald-50 not-empty:mt-3">
-				{submitted && "Prompts are coming soon. Nothing was changed."}
+				{isSubmitted && "Prompts are coming soon. Nothing was changed."}
 			</p>
 
-			<ul aria-label="Suggested prompts" className="mt-3 flex flex-wrap gap-2">
-				{SUGGESTIONS.map((suggestion) => (
-					<li key={suggestion}>
-						<Button
-							onClick={() => {
-								updatePrompt(suggestion);
-								inputRef.current?.focus();
-							}}
-							className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-left text-sm text-emerald-50 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-						>
-							{suggestion}
-						</Button>
-					</li>
-				))}
-			</ul>
+			<SuggestionList onSelect={fillInSuggestion} />
 		</section>
+	);
+}
+
+function SuggestionList({ onSelect }: { onSelect: (suggestion: string) => void }) {
+	return (
+		<ul aria-label="Suggested prompts" className="mt-3 flex flex-wrap gap-2">
+			{SUGGESTIONS.map((suggestion) => (
+				<li key={suggestion}>
+					<Button
+						onClick={() => onSelect(suggestion)}
+						className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-left text-sm text-emerald-50 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+					>
+						{suggestion}
+					</Button>
+				</li>
+			))}
+		</ul>
 	);
 }

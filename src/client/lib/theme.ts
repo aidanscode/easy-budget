@@ -1,7 +1,7 @@
 import { createColorScheme, createLocalStorage } from "@ui-sdk/core";
 
-/** Follows the system until the visitor picks light or dark. index.html reads the same key. */
 export const colorScheme = createColorScheme({
 	global: true,
+	// index.html reads this key too.
 	storage: createLocalStorage("color-scheme"),
 });

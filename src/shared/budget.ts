@@ -1,41 +1,39 @@
-// Shapes shared by the Worker and the UI. All amounts are whole cents.
+export type IsoDate = string;
+export type IsoMonth = string;
 
-export interface Income {
+export type Income = {
 	id: number;
 	name: string;
 	amountCents: number;
-}
+};
 
-export interface LineItem {
+export type LineItem = {
 	id: number;
 	name: string;
 	plannedCents: number;
 	spentCents: number;
-}
+};
 
-export interface Category {
+export type Category = {
 	id: number;
 	name: string;
 	lineItems: Array<LineItem>;
-}
+};
 
-export interface Transaction {
+export type Transaction = {
 	id: number;
-	/** YYYY-MM-DD */
-	date: string;
+	date: IsoDate;
 	description: string;
 	amountCents: number;
 	lineItemName: string;
 	categoryId: number;
-}
+};
 
-export interface Budget {
-	/** YYYY-MM */
-	month: string;
-	/** Time left before the demo is wiped. Relative, so the visitor's clock can be wrong. */
+export type Budget = {
+	month: IsoMonth;
+	// A duration, not a timestamp, because the visitor's clock may be wrong.
 	expiresInMs: number;
 	income: Array<Income>;
 	categories: Array<Category>;
-	/** Newest first. */
 	transactions: Array<Transaction>;
-}
+};
