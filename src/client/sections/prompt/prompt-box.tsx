@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { SubmitEvent } from "react";
 import type { Budget } from "../../../shared/budget.ts";
 import { usePrompt } from "../../demo/use-prompt.ts";
+import { GITHUB_URL } from "../../lib/links.ts";
 import { PromptMessage } from "./prompt-message.tsx";
 import { ResultCard } from "./result-card.tsx";
 import { SuggestionList } from "./suggestion-list.tsx";
@@ -110,8 +111,17 @@ export function PromptBox({
 function AiLimitNotice() {
 	return (
 		<p className="mt-3 px-3 text-sm text-emerald-50">
-			This demo runs on a free AI allowance, and it&rsquo;s used up for now. You can still look
-			around, and prompts will be back within a day.
+			This demo runs on a free AI allowance, and it&rsquo;s used up for now. Prompts will be back
+			within a day. While you wait, check out{" "}
+			<a
+				href={GITHUB_URL}
+				target="_blank"
+				rel="noreferrer"
+				className="font-medium underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+			>
+				the code on GitHub
+			</a>
+			.
 		</p>
 	);
 }

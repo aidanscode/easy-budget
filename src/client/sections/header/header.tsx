@@ -1,5 +1,6 @@
 import type { IsoMonth } from "../../../shared/budget.ts";
 import { Countdown } from "./countdown.tsx";
+import { GitHubLink } from "./github-link.tsx";
 import { ResetButton } from "./reset-button.tsx";
 import { ThemeSwitch } from "./theme-switch.tsx";
 import { formatMonth } from "../../lib/dates.ts";
@@ -22,7 +23,10 @@ export function Header({ month, expiresAt, onExpire, onReset }: HeaderProps) {
 				<Countdown expiresAt={expiresAt} onExpire={onExpire} />
 				<ResetButton onReset={onReset} />
 			</div>
-			<ThemeSwitch />
+			<div className="flex items-center gap-2">
+				<ThemeSwitch />
+				<GitHubLink />
+			</div>
 		</header>
 	);
 }
