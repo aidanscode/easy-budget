@@ -9,7 +9,11 @@ const NEARLY_USED_UP_RATIO = 0.8;
 
 /** Returns an outline rather than JSON, which uses more of the AI quota. */
 export function runLookups(names: Array<LookupName>, budget: Budget): string {
-	return names.map((name) => runLookup(name, budget)).join("\n\n");
+	const results = names.map((name) => runLookup(name, budget));
+	if (names.includes("get_budget")) {
+		results.push(groupLineItemsByStatus(budget.categories));
+	}
+	return results.join("\n\n");
 }
 
 function runLookup(name: LookupName, { income, categories, transactions }: Budget): string {
@@ -39,10 +43,9 @@ function describeCategory({ id, name, lineItems }: Category): string {
 	].join("\n");
 }
 
-function describeLineItem({ id, name, plannedCents, spentCents }: LineItem): string {
-	const spending = describeSpending(plannedCents, spentCents);
-	const status = describeStatus(plannedCents, spentCents);
-	return `- ${name} (${formatEntityId("lineItem", id)}): ${spending}${status}`;
+function describeLineItem(lineItem: LineItem): string {
+	const spending = describeSpending(lineItem.plannedCents, lineItem.spentCents);
+	return `- ${nameLineItem(lineItem)}: ${spending}`;
 }
 
 function describeSpending(plannedCents: number, spentCents: number): string {
@@ -52,14 +55,44 @@ function describeSpending(plannedCents: number, spentCents: number): string {
 	return `planned ${formatDollars(plannedCents)}, spent ${spent}, left ${left}`;
 }
 
-function describeStatus(plannedCents: number, spentCents: number): string {
-	if (spentCents > plannedCents) {
-		return " OVER";
-	}
-	if (spentCents === 0) {
-		return " UNTOUCHED";
-	}
-	return spentCents >= plannedCents * NEARLY_USED_UP_RATIO ? " NEARLY USED UP" : "";
+function groupLineItemsByStatus(categories: Array<Category>): string {
+	return [
+		"# Line items by status",
+		listLineItems("Over (spent more than planned)", categories, isOver),
+		listLineItems("Nearly used up (at least 80% spent)", categories, isNearlyUsedUp),
+		listLineItems("Untouched (nothing spent yet)", categories, isUntouched),
+	].join("\n");
+}
+
+function listLineItems(
+	title: string,
+	categories: Array<Category>,
+	matches: (lineItem: LineItem) => boolean,
+): string {
+	const lines = categories.flatMap(({ name, lineItems }) => {
+		const matching = lineItems.filter(matches);
+		return matching.length > 0 ? [`- ${name}: ${matching.map(nameLineItem).join(", ")}`] : [];
+	});
+	return lines.length > 0 ? [`${title}:`, ...lines].join("\n") : `${title}: none`;
+}
+
+function nameLineItem({ id, name }: LineItem): string {
+	return `${name} (${formatEntityId("lineItem", id)})`;
+}
+
+function isOver({ plannedCents, spentCents }: LineItem): boolean {
+	return spentCents > plannedCents;
+}
+
+function isNearlyUsedUp(lineItem: LineItem): boolean {
+	const { plannedCents, spentCents } = lineItem;
+	return (
+		!isOver(lineItem) && !isUntouched(lineItem) && spentCents >= plannedCents * NEARLY_USED_UP_RATIO
+	);
+}
+
+function isUntouched({ spentCents }: LineItem): boolean {
+	return spentCents === 0;
 }
 
 function describeTransaction(transaction: Transaction): string {

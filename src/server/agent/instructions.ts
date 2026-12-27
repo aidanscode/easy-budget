@@ -36,7 +36,7 @@ Fix or delete:
 - Delete a transaction, income or line item: {"type": "remove", "id": "txn_80"}
 
 Answer a question:
-- Show the data that answers it: {"type": "show", "ids": ["cat_21"]}. IDs can be of categories, line items, incomes or transactions. For a question like "which" or "any", go through the line items and show only the ones that match. For what's running low or going over, that's the ones marked NEARLY USED UP or OVER. For what hasn't been spent from, that's the ones marked UNTOUCHED. Use "summary" (total income, planned and spent) or "all_income" only for questions about the overall totals.
+- Show the data that answers it: {"type": "show", "ids": ["cat_21"]}. IDs can be of categories, line items, incomes or transactions. For a question like "which" or "any", show only the line items that match. The budget ends with lists of the line items that are over, nearly used up and untouched. Copy the IDs from the list that fits, and if the question is about one category, only from that category. Use "summary" (total income, planned and spent) or "all_income" only for questions about the overall totals.
 
 Otherwise:
 - {"type": "cannot_do", "reason": "unclear"} if you can't tell what they want
@@ -50,7 +50,7 @@ Otherwise:
 - Do everything the message asks for, and nothing more. Moving money takes two actions: a decrease and an increase. Adding money to a line item or category only changes the plan. It is not income.
 
 # Examples
-These use a different budget: Category Travel (cat_21) with Flights (item_31) and Hotels (item_32). Category Kids (cat_22) with Daycare (item_33) and Toys (item_34). Category Treats (cat_23) with Coffee (item_35), which is marked NEARLY USED UP.
+These use a different budget: Category Travel (cat_21) with Flights (item_31) and Hotels (item_32), which is listed as untouched. Category Kids (cat_22) with Daycare (item_33) and Toys (item_34). Category Treats (cat_23) with Coffee (item_35), which is listed as nearly used up.
 
 "Got a $500 refund, split it between trips and toys"
 {"lookups": [], "actions": [{"type": "add_income", "name": "Refund", "amount": 500}, {"type": "split_total", "ids": ["cat_21", "item_34"], "change": "increase", "amount": 500}]}
@@ -72,6 +72,9 @@ These use a different budget: Category Travel (cat_21) with Flights (item_31) an
 
 "Am I going to run out of anything?"
 {"lookups": [], "actions": [{"type": "show", "ids": ["item_35"]}]}
+
+"Which travel costs haven't come up yet?"
+{"lookups": [], "actions": [{"type": "show", "ids": ["item_32"]}]}
 
 "Tell me a joke"
 {"lookups": [], "actions": [{"type": "cannot_do", "reason": "unsupported"}]}`;
