@@ -20,6 +20,15 @@
 	--color-category-3: light-dark(#7c3aed, #a78bfa);
 	--color-category-4: light-dark(#db2777, #f472b6);
 	--color-category-5: light-dark(#0d9488, #2dd4bf);
+	--color-category-6: light-dark(#65a30d, #a3e635);
+
+	--animate-expire: expire 10s linear forwards;
+
+	@keyframes expire {
+		to {
+			transform: scaleX(0);
+		}
+	}
 }
 
 :root {

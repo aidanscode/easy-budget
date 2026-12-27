@@ -16,7 +16,7 @@ export type NewCategory = {
 };
 
 export type NewTransaction = {
-	lineItemName: string;
+	lineItemId: number;
 	date: IsoDate;
 	description: string;
 	amountCents: number;
@@ -62,27 +62,32 @@ export function insertCategory(sql: SqlStorage, { name, lineItems }: NewCategory
 	}
 }
 
-function insertLineItem(
+export function insertLineItem(
 	sql: SqlStorage,
 	categoryId: number,
 	{ name, plannedCents }: NewLineItem,
-): void {
-	sql.exec(
-		"INSERT INTO line_items (category_id, name, planned_cents) VALUES (?, ?, ?)",
-		categoryId,
-		name,
-		plannedCents,
-	);
+): number {
+	return sql
+		.exec<{ id: number }>(
+			"INSERT INTO line_items (category_id, name, planned_cents) VALUES (?, ?, ?) RETURNING id",
+			categoryId,
+			name,
+			plannedCents,
+		)
+		.one().id;
+}
+
+export function selectLineItemId(sql: SqlStorage, name: string): number {
+	return sql.exec<{ id: number }>("SELECT id FROM line_items WHERE name = ?", name).one().id;
 }
 
 export function insertTransaction(
 	sql: SqlStorage,
-	{ lineItemName, date, description, amountCents }: NewTransaction,
+	{ lineItemId, date, description, amountCents }: NewTransaction,
 ): void {
 	sql.exec(
-		`INSERT INTO transactions (line_item_id, date, description, amount_cents)
-		VALUES ((SELECT id FROM line_items WHERE name = ?), ?, ?, ?)`,
-		lineItemName,
+		"INSERT INTO transactions (line_item_id, date, description, amount_cents) VALUES (?, ?, ?, ?)",
+		lineItemId,
 		date,
 		description,
 		amountCents,

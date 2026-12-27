@@ -1,6 +1,13 @@
 import type { IsoDate } from "../../shared/budget.ts";
-import type { NewCategory, NewIncome, NewTransaction } from "./budget-tables.ts";
+import type { NewCategory, NewIncome } from "./budget-tables.ts";
 import { getMonth, subtractDays } from "../lib/dates.ts";
+
+type SeedTransaction = {
+	lineItemName: string;
+	date: IsoDate;
+	description: string;
+	amountCents: number;
+};
 
 export const SEED_INCOME: Array<NewIncome> = [
 	{ name: "Paycheck 1", amountCents: 240_000 },
@@ -41,12 +48,15 @@ export const SEED_CATEGORIES: Array<NewCategory> = [
 		],
 	},
 	{
-		name: "Savings & Debt",
+		name: "Savings",
 		lineItems: [
 			{ name: "Emergency Fund", plannedCents: 60_000 },
 			{ name: "Vacation", plannedCents: 40_000 },
-			{ name: "Student Loan", plannedCents: 35_000 },
 		],
+	},
+	{
+		name: "Debt",
+		lineItems: [{ name: "Student Loan", plannedCents: 35_000 }],
 	},
 ];
 
@@ -60,7 +70,7 @@ const RECENT_TRANSACTIONS = [
 	{ daysAgo: 17, lineItemName: "Gifts", description: "Birthday gift for Alex", amountCents: 3500 },
 ];
 
-export function buildSeedTransactions(today: IsoDate): Array<NewTransaction> {
+export function buildSeedTransactions(today: IsoDate): Array<SeedTransaction> {
 	const transactions = RECENT_TRANSACTIONS.map(({ daysAgo, ...transaction }) => ({
 		...transaction,
 		date: subtractDays(today, daysAgo),

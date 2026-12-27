@@ -4,6 +4,7 @@ const COLOR_CLASSES = [
 	"bg-category-3",
 	"bg-category-4",
 	"bg-category-5",
+	"bg-category-6",
 ];
 
 export function getCategoryColorClass(categoryId: number): string {

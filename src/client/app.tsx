@@ -4,7 +4,15 @@ import { MessageScreen } from "./screens/message-screen.tsx";
 import { SeedingScreen } from "./screens/seeding-screen.tsx";
 
 export function App() {
-	const { demo, resumeOrStartDemo, startDemo, expireDemo } = useDemo();
+	const {
+		demo,
+		isAiAvailable,
+		resumeOrStartDemo,
+		startDemo,
+		showBudget,
+		markAiUnavailable,
+		expireDemo,
+	} = useDemo();
 
 	switch (demo.status) {
 		case "loading":
@@ -34,6 +42,9 @@ export function App() {
 				<BudgetScreen
 					budget={demo.budget}
 					expiresAt={demo.expiresAt}
+					isAiAvailable={isAiAvailable}
+					onBudgetChange={showBudget}
+					onAiLimitReached={markAiUnavailable}
 					onExpire={expireDemo}
 					onReset={startDemo}
 				/>

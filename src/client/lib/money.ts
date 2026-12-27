@@ -6,6 +6,10 @@ export function formatCents(cents: number): string {
 	return dollarFormat.format(cents / 100);
 }
 
+export function formatSpending(spentCents: number, plannedCents: number): string {
+	return `${formatCents(spentCents)} of ${formatCents(plannedCents)}`;
+}
+
 export function sumIncome(income: Array<Income>): number {
 	return sum(income.map(({ amountCents }) => amountCents));
 }

@@ -1,4 +1,5 @@
 import type { Category, Income } from "../../shared/budget.ts";
+import { AmountRow } from "../components/amount-row.tsx";
 import { Card } from "../components/card.tsx";
 import { getCategoryColorClass } from "../lib/category-color.ts";
 import { formatCents, sum, sumIncome, sumPlanned } from "../lib/money.ts";
@@ -16,10 +17,7 @@ export function IncomeCard({ income, categories }: IncomeCardProps) {
 		<Card title="Income" summary={formatCents(incomeCents)}>
 			<ul className="px-5">
 				{income.map(({ id, name, amountCents }) => (
-					<li key={id} className="flex justify-between gap-4 py-2 text-sm">
-						<span>{name}</span>
-						<span className="tabular-nums">{formatCents(amountCents)}</span>
-					</li>
+					<AmountRow key={id} name={name} amountCents={amountCents} />
 				))}
 			</ul>
 			<AllocationBar categories={categories} unplannedCents={unplannedCents} />
