@@ -6,6 +6,7 @@ export default defineConfig({
 		name: "easy-budget",
 		compatibilityDate: "2026-12-17",
 		entrypoint,
+		domains: ["demo-budget.aidanmurphey.com"],
 		observability: {
 			enabled: true,
 			logs: { enabled: true },
