@@ -2,6 +2,8 @@
 
 Budgeting app where you interact by expressing your intent, not through forms
 
+**[Try the live demo](https://demo-budget.aidanmurphey.com)**. No sign-up needed, and you get your own sample budget to play with.
+
 ## Concept / Example Flows
 
 At the surface, looks like a normal budgeting app...
